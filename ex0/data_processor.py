@@ -1,19 +1,22 @@
-from abc import ABC,abstractmethod
+from abc import ABC, abstractmethod
 from typing import Any
+
+
 class DataProcessor(ABC):
     @abstractmethod
-    def validate(self,data:Any)->bool:
+    def validate(self, data: Any) -> bool:
         pass
+
     @abstractmethod
-    def ingest(self,data: Any)->None:
+    def ingest(self, data: Any) -> None:
         if not self.validate(data):
             raise TypeError()
-            
-    
-    def output(self)->tuple[int,str]:
+
+    def output(self) -> tuple[int, str]:
         if not self._data:
             raise IndexError("No data available")
         return self._data.pop(0)
+
 
 class NumericProcessor(DataProcessor):
     def __init__(self):
@@ -24,7 +27,7 @@ class NumericProcessor(DataProcessor):
         if isinstance(data, (int, float)):
             return True
         if isinstance(data, list) and all(
-            isinstance(item, (int, float)) for item in data):
+                isinstance(item, (int, float)) for item in data):
             return True
         return False
 
@@ -36,7 +39,8 @@ class NumericProcessor(DataProcessor):
         for item in data:
             self._data.append((self._rank, str(item)))
             self._rank += 1
-            
+
+
 class TextProcessor(DataProcessor):
     def __init__(self):
         self._data: list = []
@@ -46,7 +50,7 @@ class TextProcessor(DataProcessor):
         if isinstance(data, str):
             return True
         if isinstance(data, list) and all(
-            isinstance(item, str) for item in data):
+                isinstance(item, str) for item in data):
             return True
         return False
 
@@ -67,14 +71,14 @@ class LogProcessor(DataProcessor):
 
     def validate(self, data: Any) -> bool:
         if isinstance(data, dict) and all(
-            isinstance(k, str) and isinstance(v, str)
-            for k, v in data.items()):
+                isinstance(k, str) and isinstance(v, str)
+                for k, v in data.items()):
             return True
         if isinstance(data, list) and all(
-            isinstance(item, dict) and all(
-                isinstance(k, str) and isinstance(v, str)
-                for k, v in item.items())
-            for item in data):
+                isinstance(item, dict) and all(
+                    isinstance(k, str) and isinstance(v, str)
+                    for k, v in item.items())
+                for item in data):
             return True
         return False
 
@@ -84,10 +88,11 @@ class LogProcessor(DataProcessor):
         if not isinstance(data, list):
             data = [data]
         for item in data:
-            self._data.append((self._rank, f"{item['log_level']}: {item['log_message']}"))
+            self._data.append(
+                (self._rank, f"{item['log_level']}: {item['log_message']}"))
             self._rank += 1
-            
-    
+
+
 if __name__ == "__main__":
     print("=== Code Nexus - Data Processor ===\n")
     print("Testing Numeric Processor...")
@@ -117,7 +122,7 @@ print("Extracting 1 value...")
 for i in range(1):
     rank, value = tp.output()
     print(f"Text value {rank}:  {value}")
-    
+
 
 print("\nTesting Log Processor...")
 lp = LogProcessor()
