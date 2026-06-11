@@ -2,12 +2,10 @@ import abc
 from typing import Protocol, List, Tuple, Any
 
 class ExportPlugin(Protocol):
-    """Protocol defining the constraint for all export plugins."""
     def process_output(self, data: list[tuple[int, str]]) -> None:
         ...
 
 class CSVExport:
-    """Duck-typed plugin for CSV Export."""
     def process_output(self, data: list[tuple[int, str]]) -> None:
         if not data:
             return
@@ -15,7 +13,6 @@ class CSVExport:
         print(",".join(value for _, value in data))
 
 class JSONExport:
-    """Duck-typed plugin for JSON Export."""
     def process_output(self, data: list[tuple[int, str]]) -> None:
         if not data:
             return
@@ -36,11 +33,9 @@ class DataProcessor(abc.ABC):
         
     @abc.abstractmethod
     def process(self, item: Any) -> bool:
-        """Processes an item and adds to queue if applicable. Returns True if handled."""
         ...
         
     def output(self, nb: int) -> list[tuple[int, str]]:
-        """Returns and consumes up to nb elements from the queue."""
         res = self.queue[:nb]
         self.queue = self.queue[nb:]
         return res
@@ -87,21 +82,18 @@ class DataStream:
                 processor.process(data)
                 
     def output_pipeline(self, nb: int, plugin: ExportPlugin) -> None:
-        """Consumes nb elements from processors and delegates to the plugin."""
         for processor in self.processors:
             data_out = processor.output(nb)
             if data_out:
                 plugin.process_output(data_out)
                 
     def print_statistics(self) -> None:
-        """Prints current stream statistics."""
         print("== DataStream statistics ==")
         if not self.processors:
             print("No processor found, no data")
             return
         
         for p in self.processors:
-            # Format the class name (e.g., NumericProcessor -> Numeric Processor)
             name = p.__class__.__name__.replace("Processor", " Processor")
             print(f"{name}:  total {p.processed_count} items processed, remaining {len(p.queue)} on processor")
 
