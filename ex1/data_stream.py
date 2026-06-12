@@ -3,6 +3,11 @@ from typing import Any
 
 
 class DataProcessor(ABC):
+    def __init__(self) -> None:
+        self._data: list[tuple[int, str]] = []
+        self._rank: int = 0
+        self._name: str = ""
+
     @abstractmethod
     def validate(self, data: Any) -> bool:
         pass
@@ -18,9 +23,8 @@ class DataProcessor(ABC):
 
 
 class NumericProcessor(DataProcessor):
-    def __init__(self):
-        self._data: list = []
-        self._rank: int = 0
+    def __init__(self) -> None:
+        super().__init__()
         self._name = "Numeric Processor"
 
     def validate(self, data: Any) -> bool:
@@ -42,9 +46,8 @@ class NumericProcessor(DataProcessor):
 
 
 class TextProcessor(DataProcessor):
-    def __init__(self):
-        self._data: list = []
-        self._rank: int = 0
+    def __init__(self) -> None:
+        super().__init__()
         self._name = "Text Processor"
 
     def validate(self, data: Any) -> bool:
@@ -66,9 +69,8 @@ class TextProcessor(DataProcessor):
 
 
 class LogProcessor(DataProcessor):
-    def __init__(self):
-        self._data: list = []
-        self._rank: int = 0
+    def __init__(self) -> None:
+        super().__init__()
         self._name = "Log Processor"
 
     def validate(self, data: Any) -> bool:
@@ -96,7 +98,7 @@ class LogProcessor(DataProcessor):
 
 
 class DataStream:
-    def __init__(self):
+    def __init__(self) -> None:
         self._processors: list[DataProcessor] = []
 
     def register_processor(self, proc: DataProcessor) -> None:
@@ -111,15 +113,18 @@ class DataStream:
                     handled = True
                     break
             if not handled:
-                print(f"DataStream error - Can't process element in stream:  {element}")
+                print(
+                    "DataStream error - Can't process element "
+                    f"in stream:  {element}")
 
     def print_processors_stats(self) -> None:
         if not self._processors:
             print("No processor found, no data")
             return
         for proc in self._processors:
-            print(f"{proc._name}:  total {proc._rank} items processed, "
-                  f"remaining {len(proc._data)} on processor")
+            print(
+                f"{proc._name}:  total {proc._rank} items processed, "
+                f"remaining {len(proc._data)} on processor")
 
 
 if __name__ == "__main__":
@@ -133,8 +138,10 @@ if __name__ == "__main__":
     stream = [
         'Hello world',
         [3.14, -1, 2.71],
-        [{'log_level': 'WARNING', 'log_message': 'Telnet access! Use ssh instead'},
-         {'log_level': 'INFO', 'log_message': 'User wil is connected'}],
+        [{'log_level': 'WARNING',
+          'log_message': 'Telnet access! Use ssh instead'},
+         {'log_level': 'INFO',
+          'log_message': 'User wil is connected'}],
         42,
         ['Hi', 'five']
     ]
@@ -154,7 +161,8 @@ if __name__ == "__main__":
     print("== DataStream statistics ==")
     ds.print_processors_stats()
 
-    print("\nConsume some elements from the data processors:  Numeric 3, Text 2, Log 1")
+    print("\nConsume some elements from the data processors: "
+          " Numeric 3, Text 2, Log 1")
     for i in range(3):
         ds._processors[0].output()
     for i in range(2):

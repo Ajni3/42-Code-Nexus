@@ -3,14 +3,18 @@ from typing import Any
 
 
 class DataProcessor(ABC):
+    def __init__(self) -> None:
+        self._data: list[tuple[int, str]] = []
+        self._rank: int = 0
+        self._name: str = ""
+
     @abstractmethod
     def validate(self, data: Any) -> bool:
         pass
 
     @abstractmethod
     def ingest(self, data: Any) -> None:
-        if not self.validate(data):
-            raise TypeError()
+        pass
 
     def output(self) -> tuple[int, str]:
         if not self._data:
@@ -19,9 +23,9 @@ class DataProcessor(ABC):
 
 
 class NumericProcessor(DataProcessor):
-    def __init__(self):
-        self._data: list = []
-        self._rank: int = 0
+    def __init__(self) -> None:
+        super().__init__()
+        self._name = "Numeric Processor"
 
     def validate(self, data: Any) -> bool:
         if isinstance(data, (int, float)):
@@ -42,9 +46,9 @@ class NumericProcessor(DataProcessor):
 
 
 class TextProcessor(DataProcessor):
-    def __init__(self):
-        self._data: list = []
-        self._rank: int = 0
+    def __init__(self) -> None:
+        super().__init__()
+        self._name = "Text Processor"
 
     def validate(self, data: Any) -> bool:
         if isinstance(data, str):
@@ -65,9 +69,9 @@ class TextProcessor(DataProcessor):
 
 
 class LogProcessor(DataProcessor):
-    def __init__(self):
-        self._data: list = []
-        self._rank: int = 0
+    def __init__(self) -> None:
+        super().__init__()
+        self._name = "Log Processor"
 
     def validate(self, data: Any) -> bool:
         if isinstance(data, dict) and all(
@@ -95,45 +99,44 @@ class LogProcessor(DataProcessor):
 
 if __name__ == "__main__":
     print("=== Code Nexus - Data Processor ===\n")
+
     print("Testing Numeric Processor...")
     np = NumericProcessor()
     print(f"Trying to validate input '42':  {np.validate(42)}")
     print(f"Trying to validate input 'Hello':  {np.validate('Hello')}")
     print("Test invalid ingestion of string 'foo' without prior validation:")
     try:
-        np.ingest('foo')
+        np.ingest('foo')  # type: ignore
     except TypeError as e:
         print(f"Got exception:  {e}")
     data = [1, 2, 3, 4, 5]
     print(f"Processing data:  {data}")
-    np.ingest(data)
+    np.ingest(data)  # type: ignore
     print("Extracting 3 values...")
     for i in range(3):
         rank, value = np.output()
         print(f"Numeric value {rank}:  {value}")
 
-print("\nTesting Text Processor...")
-tp = TextProcessor()
-print(f"Trying to validate input '42':  {tp.validate(42)}")
-data = ['Hello', 'Nexus', 'World']
-print(f"Processing data:  {data}")
-tp.ingest(data)
-print("Extracting 1 value...")
-for i in range(1):
+    print("\nTesting Text Processor...")
+    tp = TextProcessor()
+    print(f"Trying to validate input '42':  {tp.validate(42)}")
+    data_text = ['Hello', 'Nexus', 'World']
+    print(f"Processing data:  {data_text}")
+    tp.ingest(data_text)
+    print("Extracting 1 value...")
     rank, value = tp.output()
     print(f"Text value {rank}:  {value}")
 
-
-print("\nTesting Log Processor...")
-lp = LogProcessor()
-print(f"Trying to validate input 'Hello':  {lp.validate("Hello")} ")
-data = [
-    {'log_level': 'NOTICE', 'log_message': 'Connection to server'},
-    {'log_level': 'ERROR',  'log_message': 'Unauthorized access!!'}
-]
-print(f"Processing data:  {data}")
-lp.ingest(data)
-print("Extracting 2 values...")
-for i in range(2):
-    rank, value = lp.output()
-    print(f"Log entry {rank}:  {value}")
+    print("\nTesting Log Processor...")
+    lp = LogProcessor()
+    print(f"Trying to validate input 'Hello':  {lp.validate('Hello')}")
+    data_log = [
+        {'log_level': 'NOTICE', 'log_message': 'Connection to server'},
+        {'log_level': 'ERROR', 'log_message': 'Unauthorized access!!'}
+    ]
+    print(f"Processing data:  {data_log}")
+    lp.ingest(data_log)
+    print("Extracting 2 values...")
+    for i in range(2):
+        rank, value = lp.output()
+        print(f"Log entry {rank}:  {value}")
